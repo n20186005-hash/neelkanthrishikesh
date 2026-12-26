@@ -1,7 +1,7 @@
 /* Service Worker — neelkanthrishikesh.com
  * रणनीति: पृष्ठ (navigation) network-first, स्थिर संपत्तियाँ cache-first, ऑफ़लाइन फॉलबैक।
  */
-const VERSION = 'neelkanth-20261020';
+const VERSION = 'neelkanth-20261226';
 const STATIC_CACHE = `neelkanth-static-${VERSION}`;
 const PAGE_CACHE = `neelkanth-pages-${VERSION}`;
 const OFFLINE_URL = '/offline/';

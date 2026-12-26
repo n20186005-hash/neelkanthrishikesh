@@ -49,7 +49,7 @@ export const UI: Record<Locale, UiDict> = {
     cta: 'यात्रा योजना',
     ctaHref: '/#यात्रा',
     footerTagline:
-      'यह वेबसाइट एक स्वतंत्र, गैर-लाभकारी पर्यटक सूचना मार्गदर्शिका परियोजना है और किसी सरकारी संस्था या आधिकारिक संगठन से संबद्ध नहीं है।',
+      'यह वेबसाइट एक स्वतंत्र पर्यटक सूचना मार्गदर्शिका परियोजना है और किसी सरकारी संस्था या आधिकारिक संगठन से संबद्ध नहीं है।',
     footerNote:
       'मंदिर के परिचय और पुरानी मार्ग-दूरी का जिला प्रशासन से मिलान किया गया है। दैनिक समय और सड़क स्थिति स्थानीय सूचना से फिर जाँचें।',
     footerLegal: [
@@ -80,7 +80,7 @@ export const UI: Record<Locale, UiDict> = {
     cta: 'Plan your visit',
     ctaHref: '/en/#getting-there',
     footerTagline:
-      'This website is an independent, non-profit tourist information guide and is not affiliated with any government body or official organisation.',
+      'This website is an independent tourist information guide and is not affiliated with any government body or official organisation.',
     footerNote:
       'The temple introduction and older route distances were cross-checked with the district administration. Daily timings and road conditions should be re-verified locally before travel.',
     footerLegal: [
