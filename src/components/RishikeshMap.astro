@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import { hreflangAlternates, type Locale } from '../lib/ui';
+import { forecastUrl } from '../lib/weather';
+interface Props { locale: Locale }
+const {locale} = Astro.props;
+const en = locale === 'en';
+const t = (english:string,hindi:string) => en ? english : hindi;
+const home = en ? '/en/' : '/';
+const slug = 'rishikesh-travel-map/';
+const title = t('Rishikesh travel map • Five routes including Neelkanth','ऋषिकेश यात्रा मानचित्र • नीलकंठ सहित पाँच रास्ते');
+const description = t('Choose a day in Rishikesh. Compare Neelkanth darshan, forest walks, Ganga views, family stops and hill villages with transfer and return times.','ऋषिकेश में एक दिन की सैर चुनें। नीलकंठ दर्शन, जंगल, गंगा, बच्चों की सैर और पहाड़ी गाँवों के रास्ते और वापसी का समय मिलाएँ।');
+const points = [
+ ['Neelkanth Mahadev Temple','नीलकंठ महादेव मंदिर',149,293,'Check darshan access and any charges at the gate. Leave room for the queue.','दर्शन की व्यवस्था और शुल्क प्रवेश पर पूछें। कतार का समय अलग रखें।'],
+ ['Shri Bharat Mandir','श्री भरत मंदिर',26,219,'Check the afternoon break and footwear rules before entering.','प्रवेश से पहले दोपहर के विराम और जूते रखने की व्यवस्था पूछें।'],
+ ['Triveni Ghat','त्रिवेणी घाट',57,244,'Use the upper public area. Follow crowd controls and skip wet steps.','ऊपर के सार्वजनिक हिस्से में रहें। भीड़ नियंत्रण के निर्देश मानें और गीली सीढ़ियों से बचें।'],
+ ['Beatles Ashram, Chaurasi Kutia','चौरासी कुटिया',125,207,'Confirm forest entry, ticket category and last admission at the gate. Stay out of closed buildings.','वन प्रवेश, टिकट श्रेणी और अंतिम प्रवेश का समय गेट पर जाँचें। बंद भवनों में न जाएँ।'],
+ ['Parmarth Niketan','परमार्थ निकेतन',121,160,'Ask which visitor areas are open. Classes require a separate enquiry.','आगंतुकों के लिए खुले हिस्से पूछें। कक्षाओं की जानकारी अलग से लें।'],
+ ['Ram Jhula','राम झूला',129,116,'View from your side only. Check local barriers and do not count on a crossing.','अपने किनारे से ही देखें। स्थानीय रोक जाँचें और पुल पार करने पर निर्भर न रहें।'],
+ ['Shivpuri','शिवपुरी',195,102,'Use a permitted viewpoint. Ask about access or parking fees before stopping.','अनुमत जगह से नज़ारा देखें। रुकने से पहले पहुँच और पार्किंग शुल्क पूछें।'],
+ ['Byasi','ब्यासी',212,283,'Use a village stop with legal parking. Riverside camps can be private.','गाँव में वैध पार्किंग वाली जगह रुकें। नदी किनारे के शिविर निजी हो सकते हैं।'],
+ ['Kaudiyala','कौड़ियाला',257,260,'Ask locally about a safe public viewpoint. Skip it if access is closed.','सुरक्षित सार्वजनिक दृश्य स्थल पूछें। पहुँच बंद हो तो आगे न जाएँ।'],
+ ['Janki Setu','जानकी सेतु',72,171,'Stay on the town side of the approach. Respect any pedestrian restrictions.','शहर की ओर वाले छोर पर रहें। पैदल आवाजाही की पाबंदी मानें।'],
+ ['Narendra Nagar','नरेंद्र नगर',36,71,'Explore public market lanes. Palace and hotel grounds are outside this walk.','बाज़ार की सार्वजनिक गलियों में घूमें। महल और होटल परिसर इस सैर में शामिल नहीं हैं।'],
+ ['Kunjapuri Temple','कुंजापुरी मंदिर',118,30,'Check gate access, steps and parking fees before leaving the vehicle.','गाड़ी से उतरने से पहले प्रवेश, सीढ़ियों और पार्किंग शुल्क की जानकारी लें।']
+] as const;
+type Stop = [number,string,string,string];
+type Route = [string,string,string,string,string,Stop[]];
+const routes: Route[] = [
+ ['#a1401a','M149 293 Q15 310 26 219 L57 244',t('Shrines and old town','मंदिर और पुराना शहर'),'7–10',
+ t('Put darshan first. Pauri district lists 32 km via the barrage. Agree on the return fare and waiting time before leaving. If a festival queue runs long, go straight back to town and save the ghat for tomorrow.','पहले दर्शन करें। पौड़ी ज़िले के अनुसार बैराज से दूरी 32 किमी है। रवाना होने से पहले वापसी का किराया और इंतज़ार तय करें। पर्व की लंबी कतार हो तो सीधे शहर लौटें और घाट अगले दिन देखें।'),
+ [[1,'60–180','90–150',t('Early morning for the hill shrine.','सुबह जल्दी पहाड़ी मंदिर जाएँ।')],[2,'25–40','90–150',t('After lunch, look for the old temple courtyard once it reopens.','भोजन के बाद मंदिर दोबारा खुले तो प्रांगण देखें।')],[3,'25–40','W10–20',t('Late afternoon on foot from the old town.','दोपहर बाद पुराने शहर से पैदल जाएँ।')]]],
+ ['#236448','M125 207 Q151 186 121 160 Q143 141 129 116',t('Forest edge and gardens','वन किनारा और बगीचे'),'4–6',
+ t('For birdwatchers, keep to the eastern bank. Confirm forest admission first and arrange pickup on the same bank near Swarg Ashram. Use a local guide if you need help identifying birds. Never follow wildlife into the forest.','पक्षी देखने के लिए पूर्वी तट पर रहें। पहले वन प्रवेश की पुष्टि करें और इसी किनारे स्वर्ग आश्रम के पास वापसी की गाड़ी तय करें। पक्षियों की पहचान के लिए स्थानीय गाइड ले सकते हैं। जानवरों के पीछे जंगल में न जाएँ।'),
+ [[4,'60–90','35–70',t('At opening, listen for calls along the marked paths.','खुलते समय चिह्नित रास्ते से पक्षियों की आवाज़ सुनें।')],[5,'25–40','W20–35',t('Before lunch, compare the planted shade with the forest canopy.','दोपहर से पहले बगीचे की छाँव और वन की छतरी में अंतर देखें।')],[6,'15–25','W10–20',t('Midday view from the Swarg Ashram end. Return by road in 40–75 min.','दोपहर में स्वर्ग आश्रम वाले छोर से देखें। सड़क से वापसी के लिए 40–75 मिनट रखें।')]]],
+ ['#145b91','M57 244 C12 160 113 64 195 102 Q152 215 212 283 L257 260',t('Ganga bends','गंगा के मोड़'),'6–8',
+ t('For river views, follow the upstream road from Triveni Ghat. Rishikesh is inland. Arrange a round-trip cab with agreed stops and turn back early if the road is busy. No rafting booking is needed for these land views.','नदी देखने के लिए त्रिवेणी घाट से धारा के विपरीत दिशा में सड़क लें। ऋषिकेश समुद्र से दूर है। आने-जाने की टैक्सी और ठहराव तय करें। जाम हो तो जल्दी लौटें। ज़मीन से नज़ारे के लिए राफ्टिंग की बुकिंग ज़रूरी नहीं।'),
+ [[3,'15–20','5–20',t('Start in cool morning light.','सुबह की हल्की धूप में शुरू करें।')],[7,'25–40','45–75',t('Look upstream in the morning without descending to the beach.','सुबह तट पर उतरे बिना ऊपर की ओर नदी देखें।')],[8,'30–45','35–60',t('Take an early lunch break in the village.','गाँव में जल्दी दोपहर का भोजन करें।')],[9,'20–30','15–30',t('See the bend in early afternoon. Reserve 90–150 min for the road back.','दोपहर बाद मोड़ देखें। सड़क से वापसी के लिए 90–150 मिनट बचाएँ।')]]],
+ ['#74438b','M57 244 Q45 192 72 171 Q78 121 129 116',t('Bridges with children','बच्चों के साथ पुलों की सैर'),'3–4',
+ t('Stay on the town bank for short outings. Ask a driver to wait at legal drop points and check toilet access before each stop. Let children spot the different bridge shapes from dry ground. Skip the last stop if it gets crowded.','छोटी सैर के लिए शहर वाले किनारे पर रहें। चालक से तय जगह पर प्रतीक्षा और हर ठहराव पर शौचालय की जानकारी लें। बच्चों को सूखी जगह से पुलों की अलग आकृतियाँ दिखाएँ। भीड़ बढ़े तो अंतिम पड़ाव छोड़ दें।'),
+ [[3,'20–30','5–20',t('Morning before the heat builds.','गर्मी बढ़ने से पहले सुबह जाएँ।')],[10,'20–30','15–30',t('Midmorning view from the western end.','सुबह पश्चिमी छोर से देखें।')],[6,'20–35','10–25',t('Before lunch at the Muni Ki Reti end. Allow 20–40 min back.','भोजन से पहले मुनि की रेती वाले छोर पर जाएँ। वापसी के लिए 20–40 मिनट रखें।')]]],
+ ['#815607','M129 116 Q65 93 36 71 Q69 25 118 30',t('Garhwal hill country','गढ़वाल की पहाड़ी बस्तियाँ'),'5–7',
+ t('For a quieter day beyond the valley, book a driver who will wait for the return descent. Take the hill road via Narendra Nagar and the Hindolakhal turn. Avoid a pre-dawn trail or an unmarked descent.','घाटी से बाहर सुकून से घूमने के लिए वापसी तक रुकने वाला चालक तय करें। नरेंद्र नगर और हिंडोलाखाल मोड़ से पहाड़ी सड़क लें। अँधेरे में पगडंडी या बिना निशान वाली ढलान से बचें।'),
+ [[6,'15–20','20–40',t('Start on the Muni Ki Reti side in daylight.','उजाले में मुनि की रेती की ओर से शुरू करें।')],[11,'30–45','35–60',t('Midmorning tea and a walk through the market.','सुबह चाय पीकर बाज़ार में टहलें।')],[12,'45–75','30–60',t('Before lunch, look across the ridges if clear. Allow 60–100 min down by car.','दोपहर से पहले आसमान साफ हो तो पहाड़ देखें। गाड़ी से उतरने के लिए 60–100 मिनट रखें।')]]]
+];
+const faq = [
+ [t('Can I fit the hill temple into a short layover?','क्या थोड़े समय में नीलकंठ जा सकते हैं?'),t('With only three hours, choose the town bank. Two road journeys and a darshan queue can take much longer.','सिर्फ तीन घंटे हों तो शहर का किनारा चुनें। दोनों तरफ़ की सड़क यात्रा और दर्शन की कतार में ज़्यादा समय लग सकता है।')],
+ [t('Must I cross Ram Jhula?','क्या राम झूला पार करना पड़ेगा?'),t('No. Stop 6 has two ends. Use Swarg Ashram for the forest walk and Muni Ki Reti for the family or hill drive.','नहीं। पड़ाव 6 के दो छोर हैं। वन की सैर में स्वर्ग आश्रम और परिवार या पहाड़ी सफ़र में मुनि की रेती चुनें।')],
+ [t('What if it rains heavily?','तेज़ बारिश हो तो क्या करें?'),t('Postpone hill roads, forest paths and ghats. Check district alerts from shelter before making a new plan.','पहाड़ी सड़क, जंगल और घाट की सैर टालें। सुरक्षित जगह से ज़िले की चेतावनी देखकर नई योजना बनाएँ।')],
+ [t('Does a cab fare cover temple entry?','क्या टैक्सी के किराए में मंदिर प्रवेश शामिल है?'),t('Treat it as transport only. Ask separately about parking, walking distance, donations and any ritual charges.','इसे केवल यात्रा का किराया मानें। पार्किंग, पैदल दूरी, दान और पूजा के शुल्क अलग से पूछें।')]
+];
+const schema = {'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))};
+---
+<Base title={title} description={description} path={home+slug} locale={locale} alternates={hreflangAlternates('/'+slug)}>
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+<article class="atlas container section">
+<a href={home}>⌂ {t('Neelkanth guide','नीलकंठ यात्रा गाइड')}</a>
+<h1>{t('Neelkanth and Rishikesh in five day trips','नीलकंठ और ऋषिकेश की सैर के पाँच रास्ते')}</h1>
+<p>{t('Choose one line for the day. Temple queues, bridge access and winding roads make nearby pins surprisingly far apart. Start and finish in central Rishikesh. Match each number to the stop below before agreeing on a pickup.','एक दिन के लिए एक रंग चुनें। दर्शन की कतार, पुल पर रोक और घुमावदार सड़कें पास दिखते पड़ावों को भी दूर बना देती हैं। शुरुआत और वापसी ऋषिकेश नगर के केंद्र में रखें। गाड़ी तय करने से पहले नीचे हर नंबर का स्थान मिलाएँ।')}</p>
+<figure>
+<svg viewBox="0 0 280 336" width="280" height="336" role="img" aria-label={t('Schematic with Kunjapuri north, Neelkanth southeast and river villages east.','उत्तर में कुंजापुरी, दक्षिण पूर्व में नीलकंठ और पूर्व में गंगा किनारे के गाँव।')}>
+<rect width="280" height="336" rx="16" fill="#efe6cc"/>
+<path fill="#ccdbc0" d="M0 0H280V70Q197 49 118 88T0 102ZM112 245L153 165L188 245L185 336H93Z"/>
+<path d="M9 42L31 13 50 36 61 21 81 42M179 47L194 25 211 42 222 20 236 46M116 268L132 245 140 256 156 231 171 267" stroke="#769273" fill="none"/>
+<path d="M280 243Q235 300 215 277T209 205Q270 109 195 99T122 114Q88 137 98 184T65 248L34 336" stroke="#7dbdcc" fill="none" stroke-width="11"/>
+<path d="M255 12L247 35 255 30 263 35Z" fill="#16231d"/>
+<text x="255" y="54">{t('N','उत्तर')}</text>
+<text x="29" y="130" class="town">{t('Town','नगर')}</text>
+<text x="236" y="202">{t('Ganga','गंगा')}</text>
+{routes.map(([color,d])=><path stroke={color} d={d} fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6"/>)}
+{points.map(([, ,x,y],i)=><g><circle cx={x} cy={y} r="13" fill="#fffdf7" stroke="#16231d" stroke-width="2"/><text x={x} y={y+5}>{i+1}</text></g>)}
+</svg>
+<figcaption>
+<p>{t('Town enlarged • Lines show order only','नगर बड़ा दिखाया गया है। रेखाएँ केवल क्रम बताती हैं।')}</p>
+{routes.map(([color,,name,,,stops],i)=><a href={'#day-'+i} style={{'--line':color}}><strong>{name}</strong><span>{stops.map(s=>s[0]).join(' → ')}</span></a>)}
+</figcaption>
+</figure>
+<p>{t('Times are planning estimates including breaks and a ride back. Travel minutes include vehicle pickup and the last walk from the drop point. Allow extra time during Shravan and Shivratri. Confirm road restrictions and opening times on the day.','कुल समय में विराम और वापसी के अनुमान शामिल हैं। सफ़र के मिनटों में गाड़ी मिलना और उतरने के बाद की पैदल दूरी भी शामिल है। श्रावण और शिवरात्रि में अतिरिक्त समय रखें। उसी दिन सड़क पर रोक और खुलने के समय की पुष्टि करें।')}</p>
+{routes.map(([color,,name,hours,intro,stops],i)=><section id={'day-'+i} style={{'--line':color}}>
+<h2>{name} · {hours} {t('hours','घंटे')}</h2><p>{intro}</p>
+<ol>{stops.map(([n,stay,ride,tip])=>{
+ const place=points[n-1];
+ const href=n===1?home+'temple-guide/':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place[0]+(n===6?(i===1?' Swarg Ashram':' Muni Ki Reti'):'')+', Uttarakhand, India');
+ return <li>
+ <a href={href}>{n} · {place[en?0:1]} {n!==1 && t('↗ Map','↗ नक्शा')}</a>
+ <p><strong>{ride.startsWith('W')?t('Walk','पैदल'):t('Car','गाड़ी')} {ride.replace('W','')} {t('min','मिनट')} · {t('Stay','ठहराव')} {stay} {t('min','मिनट')}</strong></p>
+ <p>{tip} {place[en?4:5]}</p></li>
+})}</ol>
+</section>)}
+<h2>{t('Before you leave','रवाना होने से पहले')}</h2>
+<p>{t('Try a clear weekday morning in October or November. Return before dark. Never stop on blind bends or enter fast water. Wear modest clothes and ask before taking photos at shrines. Check service charges before tipping.','अक्टूबर या नवंबर की साफ़ सुबह कामकाजी दिन चुनें। अँधेरा होने से पहले लौटें। अंधे मोड़ पर न रुकें और तेज़ धारा में न उतरें। सादे कपड़े पहनें और मंदिर में फोटो की अनुमति लें। बख्शीश से पहले सेवा शुल्क देखें।')}</p>
+<p>{t('Check passport and visa rules for your nationality. Save insurance, ID copies, the driver’s number and a map offline. Carry a suitable plug adapter and small rupee notes in case card machines or mobile payments fail.','अपनी नागरिकता के अनुसार पासपोर्ट और वीज़ा नियम देखें। बीमा, पहचान पत्र की प्रति, चालक का नंबर और नक्शा ऑफलाइन रखें। उपयुक्त प्लग अडैप्टर और कार्ड या मोबाइल भुगतान न चलने पर रुपये के छोटे नोट रखें।')}</p>
+<nav aria-label={t('Trip checks','यात्रा की जानकारी')}>
+{[[home+'darshan-timings/','Darshan checks','दर्शन का समय'],[home+'taxi-shared-jeep/','Taxis and shared jeeps','टैक्सी और साझा जीप'],[home+'half-day-darshan/','Half-day planning','आधे दिन की योजना'],['https://pauri.nic.in/tourist-place/neelkanth-mahadev-temple/','Pauri district routes','पौड़ी ज़िले के मार्ग'],['https://tehri.nic.in/shivpuri-and-kaudiyala/','Shivpuri and Kaudiyala','शिवपुरी और कौड़ियाला'],['https://tehri.nic.in/tourist-place/kunjapuri/','Kunjapuri access','कुंजापुरी का रास्ता'],['https://www.uttarakhandtourism.gov.in/blogs/get-your-peace-in-rishikesh','Rishikesh and the ashrams','ऋषिकेश और आश्रम'],[forecastUrl,'Weather forecast','मौसम पूर्वानुमान'],['https://www.mha.gov.in/scheme/dial-112-emergency-response-support-system-erss','Emergency 112','आपात सहायता 112']].map(a=><a href={a[0]}>{a[en?1:2]}</a>)}
+</nav>
+<h2>{t('Common questions','आम सवाल')}</h2>
+{faq.map(([q,a])=><div><h3>{q}</h3><p>{a}</p></div>)}
+</article>
+</Base>
+<style>
+.atlas{max-width:900px;overflow-wrap:anywhere;font-size:1.1rem}
+h1,h2,h3{font-weight:850;line-height:1.4;margin:1.2rem 0 .6rem}
+h1{font-size:clamp(2rem,4vw,3rem)}h2{font-size:1.7rem}h3{font-size:1.2rem}
+figure{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem;align-items:center;margin:2rem 0}
+svg{width:100%;height:auto;font:bold 15px system-ui;fill:#15281f;text-anchor:middle}
+text{paint-order:stroke;stroke:#fffdf7;stroke-width:3px}
+a{display:inline-block;min-height:48px;padding:.6rem 0;color:#254838;font-weight:bold;text-decoration:underline;text-underline-offset:4px;scroll-margin-block:120px}
+a:focus-visible{outline:3px solid #994311;outline-offset:2px}
+figcaption a,section{background:#fffdf7;border-left:6px solid var(--line);border-radius:14px;padding:1rem;margin-block:1rem;scroll-margin-top:115px}
+figcaption a{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem;text-decoration:none}
+figcaption a:hover{background:#ede5d6}
+ol{margin-top:1rem}li{padding:.6rem 0 1rem;border-top:1px solid #decfb7}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.4rem}p+p,nav{margin-top:1rem}
+@media(max-width:700px){figure{grid-template-columns:100%}a{width:100%}}
+</style>

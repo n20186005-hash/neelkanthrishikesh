@@ -26,6 +26,9 @@ const labelFor = (t: (typeof TOPICS)[number]) => (locale === 'en' ? t.en.h1 : t.
         ? 'Focused pages on darshan, routes, food and itineraries — practical answers before you travel.'
         : 'दर्शन, मार्ग, भोजन व यात्रा-योजना पर केंद्रित पृष्ठ — यात्रा से पहले व्यावहारिक जवाब।'}
     </p>
+    <a class="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl bg-leaf px-4 py-3 text-center font-bold text-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-deep" href={hrefFor('rishikesh-travel-map')}>
+      {locale === 'en' ? 'Rishikesh map • Compare five day trips' : 'ऋषिकेश का नक्शा • पाँच यात्राओं की तुलना करें'}
+    </a>
     <div class="mt-8 grid gap-8 md:grid-cols-2">
       {
         grouped.map((g) => (
